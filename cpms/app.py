@@ -2,6 +2,7 @@
 import json
 import os
 import secrets
+import sys
 from pathlib import Path
 
 from flask import Flask
@@ -11,7 +12,10 @@ from .seed import seed_demo_data
 from .services.evidence import EvidenceStore
 from .views import register_views
 
-INSTANCE_FOLDER = Path(__file__).resolve().parent.parent / "instance"
+if getattr(sys, "frozen", False):  # CPMS.exe keeps its data in a folder next to itself
+    INSTANCE_FOLDER = Path(sys.executable).resolve().parent / "CPMS data"
+else:
+    INSTANCE_FOLDER = Path(__file__).resolve().parent.parent / "instance"
 
 
 def create_app(config: dict | None = None, container: Container | None = None) -> Flask:

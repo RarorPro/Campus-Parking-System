@@ -1,0 +1,4 @@
+-r requirements.txt
+waitress>=3,<4
+pyinstaller>=6
+pillow>=10

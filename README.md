@@ -37,6 +37,11 @@ Every demo account has the password `parking2026`:
 The administrator can move the **demo clock** forward to see fines become overdue and permits
 expire without waiting.
 
+### Windows application
+
+`build_exe.bat`, run inside the virtual environment, creates `dist/CPMS.exe`. It runs without Python,
+opens the browser at <http://127.0.0.1:5050> and keeps its data in the folder `CPMS data` next to it.
+
 ## Test it
 
 ```
