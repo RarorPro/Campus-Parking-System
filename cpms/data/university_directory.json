@@ -1,0 +1,56 @@
+[
+  {
+    "name": "Mona Adel",
+    "email": "student@campus.example",
+    "role": "STUDENT",
+    "phone": "+201000000001",
+    "university_id": "20250001",
+    "is_active": true,
+    "password_hash": "7b4a1fe24199f8425032c9511b699178$0a0f9cf1c6e779e6f29ca8886456370353cc145c10f5fb20d1325797fe5f0ecbfa291abaf66452496abebc23cf1fd3ac8b54d1886f9dee1314971c5223e25fc1"
+  },
+  {
+    "name": "Karim Nabil",
+    "email": "student2@campus.example",
+    "role": "STUDENT",
+    "phone": "+201000000002",
+    "university_id": "20250002",
+    "is_active": true,
+    "password_hash": "89799a27c1cde9aa562a4b92c2e4dde3$6b8dc87918e27b10d31336706b1f37031d85f4daf93fc029c689bf7d125ce2cbe6d10d1a43613829799fafdf819debffae0fa84cb529cb9f0c6cf38aee19f71c"
+  },
+  {
+    "name": "Hala Samir",
+    "email": "staff@campus.example",
+    "role": "STAFF",
+    "phone": "+201000000003",
+    "university_id": "E1001",
+    "is_active": true,
+    "password_hash": "47a6a29b7acb10ab8b169f1fe53b06ad$d16046625bd0bee384c004affe28513fde889420c538af3bd77eb779004588a431699c76924363c9d2aa873e102e58dc26a77eee2bd9298f7cce46e561568ffb"
+  },
+  {
+    "name": "Tarek Fathy",
+    "email": "graduate@campus.example",
+    "role": "STUDENT",
+    "phone": "+201000000004",
+    "university_id": "20190007",
+    "is_active": false,
+    "password_hash": "79e2914e22efd822668fec3fa746286d$577cf6f24d8de8dda3f87496749380b28ba6b3f6959f54f1c9c0cc8c8075846f5ee08113ef00206e9f9126545e80d3a848262d89678c41228278d2a3922f4e37"
+  },
+  {
+    "name": "Samy Reda",
+    "email": "officer@campus.example",
+    "role": "SECURITY_OFFICER",
+    "phone": "+201000000005",
+    "university_id": "S0451",
+    "is_active": true,
+    "password_hash": "af5fa2fe9f755f9cf51592a6b6aaa7a6$fbd8a61b9e03d5be3cbb40b51ccd018c60ed15b186a51471587e657c7944b482030d311b8f42c543c526569b8fe50d40f2d2e006229709371257b068b36f0c87"
+  },
+  {
+    "name": "Nadia Omar",
+    "email": "admin@campus.example",
+    "role": "ADMIN",
+    "phone": "+201000000006",
+    "university_id": "E2001",
+    "is_active": true,
+    "password_hash": "087ce2cd12022b2cc5e2d28d30c77630$b1337b63ff9ca4c4909d55bae32bd0d8713c4fefa5b94f243121f5e3faf622db7f864f5e6b0149da74ea1133d67c91f87fa2bb740d1a69d7eb129bc68278f555"
+  }
+]
