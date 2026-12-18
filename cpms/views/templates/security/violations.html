@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block title %}Violations{% endblock %}
+{% block content %}
+<h1>Violations</h1>
+<div class="split">
+  <section class="panel">
+    <h2>Record a violation</h2>
+    <form method="post" enctype="multipart/form-data">
+      {{ ui.csrf() }}
+      {{ ui.field("Plate number", "plate", maxlength=20) }}
+      <label class="field"><span>Type</span>
+        <select name="type" required>
+          {% for type in violation_types %}
+          <option value="{{ type.value }}"{% if request.form.get("type") == type.value %} selected{% endif %}>{{ type.label }}</option>
+          {% endfor %}
+        </select>
+      </label>
+      {{ ui.field("Location", "location", hint="Example: Zone C, row 2", maxlength=120) }}
+      <label class="field"><span>Photo <small>(optional)</small></span>
+        <input type="file" name="photo" accept="image/jpeg,image/png">
+        <small>JPEG or PNG, up to 5 MB.{% if confirmation %} Choose the photo again before saving.{% endif %}</small>
+      </label>
+      {{ ui.confirm_box() }}
+      <button>Record violation</button>
+    </form>
+  </section>
+  <section>
+    <h2>Recent</h2>
+    {% if violations %}
+    <div class="table"><table>
+      <thead><tr><th>Time</th><th>Plate</th><th>Violation</th><th>Fine</th></tr></thead>
+      <tbody>
+        {% for violation, fine in violations %}
+        <tr>
+          <td>{{ violation.recorded_at.strftime("%d %b, %H:%M") }}</td>
+          <td>{{ violation.plate_number }}</td>
+          <td>{{ violation.type.label }}, {{ violation.location }}{% if violation.evidence_photo %} <a href="{{ url_for('member.violation_photo', violation_id=violation.violation_id) }}">Photo</a>{% endif %}</td>
+          <td>{% if fine %}{{ "%.2f"|format(fine.amount) }} EGP {{ ui.status(fine.status) }}{% else %}<span class="status status-pending">Needs follow-up</span>{% endif %}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table></div>
+    {% else %}
+    <p class="empty">No violations recorded.</p>
+    {% endif %}
+  </section>
+</div>
+{% endblock %}

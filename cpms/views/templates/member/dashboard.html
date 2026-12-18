@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block title %}My parking{% endblock %}
+{% block content %}
+<h1>My parking</h1>
+{% for item in payable_fines %}
+<p class="notice notice-{{ 'error' if item.fine.status.value == 'OVERDUE' else 'warning' }}">
+  {{ item.fine.status.label }} fine of {{ "%.2f"|format(item.fine.amount) }} EGP, due {{ item.fine.due_date.strftime("%d %b %Y") }}.
+  <a href="{{ url_for('member.fine', fine_id=item.fine.fine_id) }}">View fine</a>
+</p>
+{% endfor %}
+
+<div class="heading">
+  <h2>My vehicles</h2>
+  {% if user.can_register_vehicle() %}<a class="button" href="{{ url_for('member.register_vehicle') }}">Register a vehicle</a>{% endif %}
+</div>
+{% if not vehicles %}<p class="empty">You have no vehicles yet. Register one, then apply for a permit.</p>{% endif %}
+<div class="cards">
+  {% for vehicle in vehicles %}
+  {% set open = vehicle.get_open_permit() %}
+  {% set permit = open or (vehicle.permits[0] if vehicle.permits else none) %}
+  <article class="panel">
+    {{ ui.plate(vehicle.plate_number) }}
+    <p>{{ vehicle.description }}</p>
+    {% if permit %}
+    <p>{{ permit.type.label }} permit: {{ ui.status(permit.status) }}</p>
+    {% if permit.decision_reason %}<p>Reason: {{ permit.decision_reason }}</p>{% endif %}
+    {% if permit.status.value == "ACTIVE" %}<p>Valid until {{ permit.expiry_date.strftime("%d %b %Y") }}</p>{% endif %}
+    {% else %}
+    <p>No permit yet.</p>
+    {% endif %}
+    <div class="actions">
+      {% if permit and permit.status.value == "ACTIVE" %}
+      <a class="button" href="{{ url_for('member.permit', permit_id=permit.permit_id) }}">Show QR code</a>
+      {% endif %}
+      {% if not open %}
+      <form method="post" action="{{ url_for('member.apply_for_permit', vehicle_id=vehicle.vehicle_id) }}">{{ ui.csrf() }}<button>Apply for a permit</button></form>
+      {% endif %}
+      <form method="post" action="{{ url_for('member.remove_vehicle', vehicle_id=vehicle.vehicle_id) }}" data-confirm="Remove {{ vehicle.plate_number }}? Its permit ends too.">{{ ui.csrf() }}<button class="link">Remove</button></form>
+    </div>
+  </article>
+  {% endfor %}
+</div>
+
+<h2>Free spaces now</h2>
+<div class="zones" data-live="{{ url_for('public.availability_data') }}">
+  {% for zone in zones %}{{ ui.zone_card(zone) }}{% endfor %}
+</div>
+{% endblock %}

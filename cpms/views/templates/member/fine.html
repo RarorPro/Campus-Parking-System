@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block title %}Fine{% endblock %}
+{% block content %}
+{% set fine = details.fine %}
+<h1>Fine of {{ "%.2f"|format(fine.amount) }} EGP</h1>
+<div class="split">
+  <section class="panel">
+    <dl>
+      <dt>Status</dt><dd>{{ ui.status(fine.status) }}</dd>
+      <dt>Violation</dt><dd>{{ details.violation.get_description() }}</dd>
+      <dt>Recorded</dt><dd>{{ details.violation.recorded_at.strftime("%d %b %Y, %H:%M") }}</dd>
+      <dt>Due</dt><dd>{{ fine.due_date.strftime("%d %b %Y") }}</dd>
+      {% if fine.appeal_reason %}<dt>Your appeal</dt><dd>{{ fine.appeal_reason }}</dd>{% endif %}
+    </dl>
+    {% if details.violation.evidence_photo %}
+    <img class="evidence" src="{{ url_for('member.violation_photo', violation_id=details.violation.violation_id) }}" alt="Evidence photo">
+    {% endif %}
+    {% for payment in details.payments %}
+    <p>{% if payment.status.value == "SUCCESS" %}{{ payment.get_receipt() }}{% else %}Failed payment: {{ payment.failure_reason }}{% endif %}</p>
+    {% endfor %}
+  </section>
+  {% if fine.is_payable %}
+  <div>
+    <section class="panel">
+      <h2>Pay</h2>
+      <p>Card details are entered at the payment gateway and never reach CPMS. In this prototype, choose a test card instead.</p>
+      <form method="post" action="{{ url_for('member.pay_fine', fine_id=fine.fine_id) }}">
+        {{ ui.csrf() }}
+        <label class="check"><input type="radio" name="card_token" value="tok_test_approved" checked> Test card that is approved</label>
+        <label class="check"><input type="radio" name="card_token" value="tok_test_declined"> Test card that is declined</label>
+        <button>Pay {{ "%.2f"|format(fine.amount) }} EGP</button>
+      </form>
+    </section>
+    <section class="panel">
+      <h2>Appeal</h2>
+      {% if details.can_appeal %}
+      <form method="post" action="{{ url_for('member.appeal_fine', fine_id=fine.fine_id) }}">
+        {{ ui.csrf() }}
+        <label class="field"><span>Why is this fine wrong?</span><textarea name="reason" rows="4" maxlength="500" required></textarea><small>You can appeal once, within 7 days of issue.</small></label>
+        <button class="secondary">Submit appeal</button>
+      </form>
+      {% else %}
+      <button class="secondary" disabled>Submit appeal</button>
+      <p>A fine can be appealed once, within 7 days of issue and before it is overdue.</p>
+      {% endif %}
+    </section>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

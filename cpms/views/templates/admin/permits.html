@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% block title %}Permits{% endblock %}
+{% block content %}
+{% macro act(permit, action, label, style="", needs_reason=false) %}
+<form method="post" action="{{ url_for('admin.decide_permit', permit_id=permit.permit_id, action=action) }}" class="row">
+  {{ ui.csrf() }}
+  {% if needs_reason %}<input name="reason" placeholder="Reason" aria-label="Reason to {{ action }} {{ permit.plate_number }}" maxlength="200">{% endif %}
+  <button class="{{ style }}">{{ label }}</button>
+</form>
+{% endmacro %}
+<h1>Permits</h1>
+<h2>Waiting for review ({{ pending|length }})</h2>
+{% if pending %}
+<div class="table"><table>
+  <thead><tr><th>Applied</th><th>Applicant</th><th>Vehicle</th><th>Type</th><th>Decision</th></tr></thead>
+  <tbody>
+    {% for item in pending %}
+    <tr{% if item.is_late %} class="late"{% endif %}>
+      <td>{{ item.permit.application_date.strftime("%d %b %Y") }}{% if item.is_late %}<br><span class="status status-overdue">Over 2 working days</span>{% endif %}</td>
+      <td>{{ item.applicant.name }}<br><small>{{ item.applicant.university_id }}</small></td>
+      <td>{{ ui.plate(item.permit.plate_number) }}<br><small>{{ item.vehicle.description }}</small></td>
+      <td>{{ item.permit.type.label }}</td>
+      <td><div class="stack">{{ act(item.permit, "approve", "Approve") }}{{ act(item.permit, "reject", "Reject", "secondary", true) }}</div></td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table></div>
+{% else %}
+<p class="empty">No applications are waiting.</p>
+{% endif %}
+
+<h2>Issued ({{ issued|length }})</h2>
+{% if issued %}
+<div class="table"><table>
+  <thead><tr><th>Holder</th><th>Plate</th><th>Status</th><th>Valid until</th><th>Action</th></tr></thead>
+  <tbody>
+    {% for item in issued %}
+    <tr>
+      <td>{{ item.applicant.name }}</td>
+      <td>{{ ui.plate(item.permit.plate_number) }}</td>
+      <td>{{ ui.status(item.permit.status) }}{% if item.permit.decision_reason %}<br><small>{{ item.permit.decision_reason }}</small>{% endif %}</td>
+      <td>{{ item.permit.expiry_date.strftime("%d %b %Y") }}</td>
+      <td><div class="stack">
+        {% if item.permit.status.value == "ACTIVE" %}{{ act(item.permit, "suspend", "Suspend", "secondary", true) }}{% else %}{{ act(item.permit, "reactivate", "Reactivate", "secondary") }}{% endif %}
+        {{ act(item.permit, "revoke", "Revoke", "danger", true) }}
+      </div></td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table></div>
+{% else %}
+<p class="empty">No permits are active or suspended.</p>
+{% endif %}
+{% endblock %}

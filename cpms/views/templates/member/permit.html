@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}Permit{% endblock %}
+{% block content %}
+<section class="panel narrow ticket">
+  <h1>{{ permit.type.label }} permit</h1>
+  {{ ui.plate(permit.plate_number) }}
+  <p>{{ ui.status(permit.status) }}</p>
+  {% if qr and permit.status.value == "ACTIVE" %}
+  <img class="qr" src="{{ qr }}" alt="QR code of the permit">
+  <p><code>{{ permit.qr_code }}</code></p>
+  <p>Show this code at the gate. Valid until <strong>{{ permit.expiry_date.strftime("%d %B %Y") }}</strong>.</p>
+  {% else %}
+  <p>The QR code is shown only while the permit is active.</p>
+  {% endif %}
+</section>
+{% endblock %}

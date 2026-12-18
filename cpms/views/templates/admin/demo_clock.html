@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}Demo clock{% endblock %}
+{% block content %}
+<section class="panel narrow">
+  <h1>Demo clock</h1>
+  <p>The system date is <strong>{{ now.strftime("%A %d %B %Y, %H:%M") }}</strong>.</p>
+  <p>Move it forward to see due dates, expiry and reminders take effect. The daily job then runs for the new date. To return to the real date, delete the demo database and restart.</p>
+  <form method="post">
+    {{ ui.csrf() }}
+    {{ ui.field("Days to move forward", "days", "number", 1, min=1, max=400) }}
+    <button>Move the clock</button>
+  </form>
+</section>
+{% endblock %}

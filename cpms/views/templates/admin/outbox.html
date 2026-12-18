@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}Outbox{% endblock %}
+{% block content %}
+<h1>Outbox</h1>
+<p>E-mails and SMS handed to the notification service. The prototype simulates that service, so nothing leaves this computer.</p>
+{% if deliveries %}
+<div class="table"><table>
+  <thead><tr><th>Time</th><th>Channel</th><th>To</th><th>Message</th><th>Status</th></tr></thead>
+  <tbody>
+    {% for item in deliveries %}
+    <tr>
+      <td>{{ item.created_at.strftime("%d %b, %H:%M") }}</td>
+      <td>{{ item.channel.value }}</td>
+      <td>{{ item.recipient }}</td>
+      <td>{{ item.message }}</td>
+      <td>{{ "Sent" if item.is_delivered else "Queued for retry" }}</td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table></div>
+{% else %}
+<p class="empty">Nothing was sent yet.</p>
+{% endif %}
+{% endblock %}

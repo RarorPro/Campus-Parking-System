@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}Profile{% endblock %}
+{% block content %}
+<section class="panel narrow">
+  <h1>{{ user.name }}</h1>
+  <p>{{ user.role.label }}, {{ user.email }}. Your name and role come from the university records.</p>
+  <form method="post">
+    {{ ui.csrf() }}
+    {{ ui.field("Send notifications to", "contact_email", "email", user.contact_email) }}
+    {{ ui.field("Phone", "phone", "tel", user.phone, required=false) }}
+    <button>Save contact details</button>
+  </form>
+</section>
+{% endblock %}

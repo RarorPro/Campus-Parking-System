@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}Fines{% endblock %}
+{% block content %}
+<h1>Fines</h1>
+{% if fines %}
+<div class="table"><table>
+  <thead><tr><th>Issued</th><th>Violation</th><th class="number">Amount (EGP)</th><th>Due</th><th>Status</th><th>Details</th></tr></thead>
+  <tbody>
+    {% for item in fines %}
+    <tr>
+      <td>{{ item.fine.issue_date.strftime("%d %b %Y") }}</td>
+      <td>{{ item.violation.get_description() }}</td>
+      <td class="number">{{ "%.2f"|format(item.fine.amount) }}</td>
+      <td>{{ item.fine.due_date.strftime("%d %b %Y") }}</td>
+      <td>{{ ui.status(item.fine.status) }}</td>
+      <td><a href="{{ url_for('member.fine', fine_id=item.fine.fine_id) }}">View fine</a></td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table></div>
+{% else %}
+<p class="empty">You have no fines.</p>
+{% endif %}
+{% endblock %}

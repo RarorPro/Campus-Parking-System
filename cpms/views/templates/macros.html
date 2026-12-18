@@ -1,0 +1,35 @@
+{% macro csrf() %}<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">{% endmacro %}
+
+{% macro plate(number) %}<span class="plate"><span class="plate-strip">EGYPT <span lang="ar">مصر</span></span><span class="plate-number" dir="ltr">{{ number }}</span></span>{% endmacro %}
+
+{% macro status(value) %}<span class="status status-{{ value.value|lower }}">{{ value.label }}</span>{% endmacro %}
+
+{% macro field(label, name, type="text", value="", hint="", required=true) %}
+<label class="field">
+  <span>{{ label }}{% if not required %} <small>(optional)</small>{% endif %}</span>
+  <input type="{{ type }}" name="{{ name }}" value="{{ request.form.get(name, value) }}"{% if required %} required{% endif %}{{ kwargs|xmlattr }}>
+  {% if hint %}<small>{{ hint }}</small>{% endif %}
+</label>
+{% endmacro %}
+
+{% macro confirm_box() %}
+{% if confirmation %}
+<div class="notice notice-warning" role="alert">
+  <p>{{ confirmation }}</p>
+  <label class="check"><input type="checkbox" name="confirm" required> Save it anyway</label>
+</div>
+{% endif %}
+{% endmacro %}
+
+{% macro zone_card(zone) %}
+<article class="zone{% if zone.is_full() %} zone-full{% endif %}" data-zone="{{ zone.zone_id }}">
+  <h3>{{ zone.name }}</h3>
+  <p class="zone-free"><strong data-free>{{ zone.get_available_spaces() }}</strong> free</p>
+  <progress data-percent max="100" value="{{ zone.occupancy_percent }}" aria-label="Occupancy of {{ zone.name }}"></progress>
+  <p class="zone-detail"><span data-occupied>{{ zone.occupied_count }}</span> of {{ zone.capacity }} taken</p>
+  <p class="zone-detail">
+    {%- for type in zone.allowed_permit_types|sort %}{{ type.label }}{% if not loop.last or zone.is_visitor_zone %}, {% endif %}{% endfor %}
+    {%- if zone.is_visitor_zone %}Visitors{% endif -%}
+  </p>
+</article>
+{% endmacro %}

@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}Appeals{% endblock %}
+{% block content %}
+<h1>Appeals</h1>
+{% if not appeals %}<p class="empty">No appeals are waiting.</p>{% endif %}
+<div class="cards">
+  {% for item in appeals %}
+  <article class="panel">
+    <h2>{{ item.member.name }}, {{ "%.2f"|format(item.fine.amount) }} EGP</h2>
+    <p>{{ item.violation.get_description() }}</p>
+    <blockquote>{{ item.fine.appeal_reason }}</blockquote>
+    {% if item.violation.evidence_photo %}
+    <img class="evidence" src="{{ url_for('member.violation_photo', violation_id=item.violation.violation_id) }}" alt="Evidence photo">
+    {% endif %}
+    <form method="post" action="{{ url_for('admin.decide_appeal', fine_id=item.fine.fine_id) }}" class="actions">
+      {{ ui.csrf() }}
+      <button name="decision" value="accept">Accept appeal</button>
+      <button name="decision" value="reject" class="secondary">Reject appeal</button>
+    </form>
+  </article>
+  {% endfor %}
+</div>
+{% endblock %}

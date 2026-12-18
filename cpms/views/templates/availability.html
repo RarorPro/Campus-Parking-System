@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}Free spaces{% endblock %}
+{% block content %}
+<h1>Free spaces</h1>
+<p>Updates by itself every 3 seconds.</p>
+<p class="notice notice-error" data-live-error hidden>The connection was lost. These numbers may be out of date.</p>
+<div class="zones" data-live="{{ url_for('public.availability_data') }}">
+  {% for zone in zones %}{{ ui.zone_card(zone) }}{% endfor %}
+</div>
+{% endblock %}

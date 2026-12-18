@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}Reports{% endblock %}
+{% block content %}
+{% macro cells(row) %}{% for cell in row %}<td{% if not loop.first %} class="number"{% endif %}>{{ "%.2f"|format(cell) if cell is float else cell }}</td>{% endfor %}{% endmacro %}
+<h1>Reports</h1>
+<form class="row filters" method="get">
+  <label class="field"><span>Report</span>
+    <select name="name">{% for key, title in reports.items() %}<option value="{{ key }}"{% if key == name %} selected{% endif %}>{{ title }}</option>{% endfor %}</select>
+  </label>
+  <label class="field"><span>From</span><input type="date" name="start" value="{{ start }}" required></label>
+  <label class="field"><span>To</span><input type="date" name="end" value="{{ end }}" required></label>
+  <button>Show report</button>
+  <button name="format" value="csv" class="secondary">Download CSV</button>
+</form>
+{% if result %}
+<h2>{{ result.title }}, {{ result.start.strftime("%d %b %Y") }} to {{ result.end.strftime("%d %b %Y") }}</h2>
+<div class="table"><table>
+  <thead><tr>{% for header in result.headers %}<th{% if not loop.first %} class="number"{% endif %}>{{ header }}</th>{% endfor %}</tr></thead>
+  <tbody>{% for row in result.rows %}<tr>{{ cells(row) }}</tr>{% endfor %}</tbody>
+  <tfoot><tr>{{ cells(result.totals) }}</tr></tfoot>
+</table></div>
+{% endif %}
+{% endblock %}

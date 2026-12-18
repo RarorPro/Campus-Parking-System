@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}{{ "Edit zone" if zone else "Add a zone" }}{% endblock %}
+{% block content %}
+{% set posted = request.method == "POST" %}
+<section class="panel narrow">
+  <h1>{{ "Edit " ~ zone.name if zone else "Add a zone" }}</h1>
+  <form method="post">
+    {{ ui.csrf() }}
+    {{ ui.field("Name", "name", value=zone.name if zone else "", maxlength=60) }}
+    {{ ui.field("Capacity", "capacity", "number", zone.capacity if zone else "") }}
+    <fieldset>
+      <legend>Who may park here</legend>
+      {% for type in permit_types %}
+      {% set checked = (type.value in request.form.getlist("permit_types")) if posted else (zone and zone.accepts(type)) %}
+      <label class="check"><input type="checkbox" name="permit_types" value="{{ type.value }}"{% if checked %} checked{% endif %}> {{ type.label }} permits</label>
+      {% endfor %}
+      {% set checked = ("is_visitor_zone" in request.form) if posted else (zone and zone.is_visitor_zone) %}
+      <label class="check"><input type="checkbox" name="is_visitor_zone"{% if checked %} checked{% endif %}> Visitors with a pass</label>
+    </fieldset>
+    {{ ui.field("Metres east of the main gate", "position_x", "number", zone.position[0]|int if zone else 0, hint="The position is used to find the nearest alternative when a zone is full") }}
+    {{ ui.field("Metres north of the main gate", "position_y", "number", zone.position[1]|int if zone else 0) }}
+    {{ ui.confirm_box() }}
+    <button>Save zone</button>
+  </form>
+</section>
+{% endblock %}

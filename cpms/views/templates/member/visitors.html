@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block title %}Visitors{% endblock %}
+{% block content %}
+<h1>Visitors</h1>
+<div class="split">
+  <section class="panel">
+    <h2>Invite a visitor</h2>
+    <form method="post">
+      {{ ui.csrf() }}
+      {{ ui.field("Visitor name", "name", maxlength=100) }}
+      {{ ui.field("Mobile", "phone", "tel", hint="The QR pass is sent to this number") }}
+      {{ ui.field("Plate number", "plate", maxlength=20) }}
+      {{ ui.field("Visit date", "visit_date", "date", today.isoformat(), hint="Up to 30 days ahead, 3 visitors per day") }}
+      {{ ui.field("Purpose", "purpose", required=false, maxlength=200) }}
+      <button>Create pass</button>
+    </form>
+  </section>
+  <section>
+    <h2>My passes</h2>
+    {% if passes %}
+    <div class="table"><table>
+      <thead><tr><th>Date</th><th>Visitor</th><th>Plate</th><th>Status</th><th>Actions</th></tr></thead>
+      <tbody>
+        {% for item in passes %}
+        <tr>
+          <td>{{ item.visit_date.strftime("%d %b %Y") }}</td>
+          <td>{{ item.visitor.full_name }}</td>
+          <td>{{ item.plate_number }}</td>
+          <td>{{ ui.status(item.status) }}</td>
+          <td>
+            {% if item.status.value == "ISSUED" %}
+            <div class="actions">
+              <a href="{{ url_for('public.visitor_pass', qr_code=item.qr_code) }}">Open pass</a>
+              <form method="post" action="{{ url_for('member.cancel_visitor', pass_id=item.pass_id) }}" data-confirm="Cancel the pass of {{ item.visitor.full_name }}?">{{ ui.csrf() }}<button class="link">Cancel pass</button></form>
+            </div>
+            {% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table></div>
+    {% else %}
+    <p class="empty">No passes yet.</p>
+    {% endif %}
+  </section>
+</div>
+{% endblock %}

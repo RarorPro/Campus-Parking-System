@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+{% block title %}Gates{% endblock %}
+{% block content %}
+<h1>Gates</h1>
+<p>Scan here in place of the QR scanner or camera. Enter a plate, or the text under a QR code.</p>
+<div class="gates">
+  {% for gate in gates %}
+  <article class="panel gate" id="{{ gate.gate_id }}">
+    <div class="heading">
+      <h2>{{ gate.location }}</h2>
+      <span class="barrier{% if gate.is_barrier_open %} barrier-open{% endif %}">{{ "Barrier open" if gate.is_barrier_open else "Barrier closed" }}</span>
+    </div>
+    <p class="display">{{ gate.display_text }}</p>
+    {% if gate.is_online %}
+    <form method="post" action="{{ url_for('security.scan', gate_id=gate.gate_id) }}" class="row">
+      {{ ui.csrf() }}
+      <input type="hidden" name="direction" value="{{ gate.direction.value }}">
+      <select name="credential_type" aria-label="Credential type">
+        <option value="LICENSE_PLATE">Plate</option>
+        <option value="QR_CODE">QR code</option>
+      </select>
+      <input name="credential" aria-label="Plate or QR text" placeholder="ABC 1234" required>
+      <button>Scan</button>
+    </form>
+    <form method="post" action="{{ url_for('security.set_gate_mode', gate_id=gate.gate_id) }}">{{ ui.csrf() }}<input type="hidden" name="mode" value="manual"><button class="link">Switch to manual mode</button></form>
+    {% else %}
+    <form method="post" action="{{ url_for('security.override', gate_id=gate.gate_id) }}" class="row">
+      {{ ui.csrf() }}
+      <input name="plate" aria-label="Plate" placeholder="Plate">
+      <input name="reason" aria-label="Reason for opening" placeholder="Reason" maxlength="200">
+      <button class="danger">Open barrier</button>
+    </form>
+    <form method="post" action="{{ url_for('security.set_gate_mode', gate_id=gate.gate_id) }}">{{ ui.csrf() }}<input type="hidden" name="mode" value="online"><button class="link">Bring back online</button></form>
+    {% endif %}
+  </article>
+  {% endfor %}
+</div>
+
+<h2>Vehicles on campus ({{ sessions|length }})</h2>
+{% if sessions %}
+<div class="table"><table>
+  <thead><tr><th>Plate</th><th>Zone</th><th>Entered</th><th class="number">Minutes</th><th>Status</th><th>Action</th></tr></thead>
+  <tbody>
+    {% for session in sessions %}
+    <tr>
+      <td>{{ session.plate_number }}</td>
+      <td>{{ zones[session.zone_id].name }}</td>
+      <td>{{ session.entry_time.strftime("%d %b, %H:%M") }}</td>
+      <td class="number">{{ session.get_duration_minutes(now) }}</td>
+      <td>{{ ui.status(session.status) }}{% if session.is_manual_override %} <span class="status">Manual override</span>{% endif %}</td>
+      <td><form method="post" action="{{ url_for('security.close_session', session_id=session.session_id) }}" data-confirm="Close the session of {{ session.plate_number }}? Do this only if the vehicle has left.">{{ ui.csrf() }}<button class="link">Close session</button></form></td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table></div>
+{% else %}
+<p class="empty">No vehicles are parked.</p>
+{% endif %}
+
+<h2>Recent gate events</h2>
+{% if events %}
+<div class="table"><table>
+  <thead><tr><th>Time</th><th>Zone</th><th>Direction</th><th>Plate</th><th>Result</th><th>Message</th></tr></thead>
+  <tbody>
+    {% for event in events %}
+    <tr>
+      <td>{{ event.occurred_at.strftime("%d %b, %H:%M:%S") }}</td>
+      <td>{{ zones[event.zone_id].name }}</td>
+      <td>{{ event.direction.label }}</td>
+      <td>{{ event.plate_number or "Unknown" }}</td>
+      <td>{{ ui.status(event.result) }}</td>
+      <td>{{ event.message }}</td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table></div>
+{% else %}
+<p class="empty">No scans yet.</p>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}Walk-in visitor{% endblock %}
+{% block content %}
+<section class="panel narrow">
+  <h1>Walk-in visitor</h1>
+  <p>Confirm the visit with the host first. The pass is valid today only.</p>
+  <form method="post">
+    {{ ui.csrf() }}
+    {{ ui.field("University ID of the host", "host_id", hint="Example: 20250001") }}
+    {{ ui.field("Visitor name", "name", maxlength=100) }}
+    {{ ui.field("Mobile", "phone", "tel") }}
+    {{ ui.field("Plate number", "plate", maxlength=20) }}
+    {{ ui.field("Purpose", "purpose", required=false, maxlength=200) }}
+    <button>Create pass for today</button>
+  </form>
+</section>
+{% endblock %}

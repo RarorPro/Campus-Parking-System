@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}Visitor pass{% endblock %}
+{% block content %}
+<section class="panel narrow ticket">
+  <h1>Visitor pass</h1>
+  <p>{{ visitor_pass.visitor.full_name }}</p>
+  {{ ui.plate(visitor_pass.plate_number) }}
+  {% if visitor_pass.status.value == "ISSUED" %}
+  <img class="qr" src="{{ qr }}" alt="QR code of the visitor pass">
+  <p><code>{{ visitor_pass.qr_code }}</code></p>
+  {% endif %}
+  <p>Valid on <strong>{{ visitor_pass.visit_date.strftime("%A %d %B %Y") }}</strong> for one entry and one exit, in visitor zones.</p>
+  <p>{{ ui.status(visitor_pass.status) }}</p>
+</section>
+{% endblock %}

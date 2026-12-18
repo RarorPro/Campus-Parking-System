@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}Inbox{% endblock %}
+{% block content %}
+<h1>Inbox</h1>
+{% if inbox %}
+<ul class="inbox">
+  {% for item in inbox %}
+  <li{% if not item.is_read %} class="unread"{% endif %}><time>{{ item.sent_at.strftime("%d %b %Y, %H:%M") }}</time>{{ item.message }}</li>
+  {% endfor %}
+</ul>
+{% else %}
+<p class="empty">No messages yet. Permit decisions and fines appear here.</p>
+{% endif %}
+{% endblock %}

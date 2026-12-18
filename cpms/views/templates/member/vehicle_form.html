@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}Register a vehicle{% endblock %}
+{% block content %}
+<section class="panel narrow">
+  <h1>Register a vehicle</h1>
+  <form method="post">
+    {{ ui.csrf() }}
+    {{ ui.field("Plate number", "plate", hint="2-4 letters, then 1-4 digits. Example: ABC 1234", maxlength=20) }}
+    {{ ui.field("Make", "make", hint="Example: Hyundai", maxlength=50) }}
+    {{ ui.field("Model", "model", hint="Example: Elantra", maxlength=50) }}
+    {{ ui.field("Colour", "color", maxlength=30) }}
+    <button>Register vehicle</button>
+  </form>
+</section>
+{% endblock %}

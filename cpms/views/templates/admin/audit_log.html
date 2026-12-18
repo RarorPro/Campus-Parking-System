@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}Audit log{% endblock %}
+{% block content %}
+<h1>Audit log</h1>
+{% if is_intact %}
+<p class="notice notice-success">Verified: no entry was changed or removed.</p>
+{% else %}
+<p class="notice notice-error" role="alert">Verification failed: an entry was changed or removed outside CPMS.</p>
+{% endif %}
+<p>Entries cannot be edited or deleted. Each one contains the hash of the entry before it.</p>
+{% if entries %}
+<div class="table"><table>
+  <thead><tr><th class="number">No.</th><th>Time</th><th>Action</th><th>By</th><th>Details</th><th>Hash</th></tr></thead>
+  <tbody>
+    {% for entry in entries %}
+    <tr>
+      <td class="number">{{ entry.sequence }}</td>
+      <td>{{ entry.timestamp.strftime("%d %b %Y, %H:%M:%S") }}</td>
+      <td>{{ entry.action|replace("_", " ")|capitalize }}</td>
+      <td>{{ entry.performed_by }}</td>
+      <td>{{ entry.details }}</td>
+      <td><code>{{ entry.entry_hash[:10] }}</code></td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table></div>
+{% else %}
+<p class="empty">No entries yet.</p>
+{% endif %}
+{% endblock %}

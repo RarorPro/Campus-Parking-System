@@ -1,0 +1,54 @@
+{% import "macros.html" as ui with context %}
+{% macro link(endpoint, label) %}<a href="{{ url_for(endpoint) }}"{% if request.endpoint == endpoint %} aria-current="page"{% endif %}>{{ label }}</a>{% endmacro %}
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}CPMS{% endblock %} - Campus Parking</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <link rel="icon" href="{{ url_for('static', filename='icon.svg') }}" type="image/svg+xml">
+  <script src="{{ url_for('static', filename='app.js') }}" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="topbar">
+  <a class="brand" href="{{ url_for('public.home') }}"><span class="brand-sign">P</span> Campus Parking</a>
+  {% if user %}
+  <nav aria-label="Main">
+    {% if user.has_permission(Permission.USE_MEMBER_SERVICES) %}
+    {{ link("member.dashboard", "My parking") }}
+    {{ link("member.visitors", "Visitors") }}
+    {{ link("member.fines", "Fines") }}
+    {% endif %}
+    {% if user.has_permission(Permission.OPERATE_GATES) %}{{ link("security.gates", "Gates") }}{% endif %}
+    {% if user.has_permission(Permission.REGISTER_WALK_IN) %}{{ link("security.walk_in", "Walk-in visitor") }}{% endif %}
+    {% if user.has_permission(Permission.REVIEW_PERMITS) %}{{ link("admin.permits", "Permits") }}{% endif %}
+    {% if user.has_permission(Permission.DECIDE_APPEALS) %}{{ link("admin.appeals", "Appeals") }}{% endif %}
+    {% if user.has_permission(Permission.RECORD_VIOLATION) %}{{ link("security.violations", "Violations") }}{% endif %}
+    {% if user.has_permission(Permission.CONFIGURE_PARKING) %}{{ link("admin.zones", "Zones and fines") }}{% endif %}
+    {% if user.has_permission(Permission.VIEW_REPORTS) %}{{ link("admin.reports", "Reports") }}{% endif %}
+    {% if user.has_permission(Permission.VIEW_AUDIT_LOG) %}
+    {{ link("admin.audit_log", "Audit log") }}
+    {{ link("admin.outbox", "Outbox") }}
+    {% endif %}
+    {{ link("public.availability", "Free spaces") }}
+  </nav>
+  <div class="account">
+    <a href="{{ url_for('public.notifications') }}">Inbox{% if unread %} <span class="badge">{{ unread }}</span>{% endif %}</a>
+    <a href="{{ url_for('public.profile') }}">{{ user.name }}</a>
+    <form method="post" action="{{ url_for('public.logout') }}">{{ ui.csrf() }}<button class="link">Log out</button></form>
+  </div>
+  {% endif %}
+</header>
+{% if is_demo and user %}
+<p class="demo-bar">Demo mode, system date {{ today.strftime("%a %d %b %Y") }}.{% if user.has_permission(Permission.CONFIGURE_PARKING) %} <a href="{{ url_for('admin.demo_clock') }}">Move the clock</a>{% endif %}</p>
+{% endif %}
+<main id="main">
+  {% for category, message in get_flashed_messages(with_categories=true) %}
+  <p class="notice notice-{{ category }}" role="{{ 'alert' if category == 'error' else 'status' }}">{{ message }}</p>
+  {% endfor %}
+  {% block content %}{% endblock %}
+</main>
+</body>
+</html>
